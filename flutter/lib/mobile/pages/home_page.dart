@@ -29,7 +29,8 @@ class HomePageState extends State<HomePage> {
   var _selectedIndex = 0;
   // SIMP View 18/11: no Android abre na tela simples "Iniciar suporte"; as abas antigas ficam em Opções avançadas
   bool _simpAvancado = false;
-  bool get _simpSimples => isAndroid && !bind.isOutgoingOnly() && !_simpAvancado;
+  bool get _simpSimples =>
+      isAndroid && !bind.isOutgoingOnly() && !_simpAvancado;
   int get selectedIndex => _selectedIndex;
   final List<PageShape> _pages = [];
   int _chatPageTabIndex = -1;
@@ -66,27 +67,33 @@ class HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     if (_simpSimples) {
-      return Scaffold(
-        appBar: AppBar(
-          centerTitle: true,
-          title: Text(nomeExib(bind.mainGetAppNameSync())),
-          actions: [
-            PopupMenuButton<int>(
-              itemBuilder: (_) => [
-                const PopupMenuItem(value: 1, child: Text('Opções avançadas'))
-              ],
-              onSelected: (_) => setState(() {
-                _simpAvancado = true;
-                _selectedIndex = 0;
-              }),
-            ),
-          ],
-        ),
-        body: SimpSuportePage(
-            onChat: () => setState(() {
+      // Tela simples sempre clara (coletor em tema escuro escondia ID/senha);
+      // só este Theme local, as Opções avançadas seguem o tema do sistema.
+      return Theme(
+        data: MyTheme.lightTheme,
+        child: Scaffold(
+          appBar: AppBar(
+            centerTitle: true,
+            title: Text(nomeExib(bind.mainGetAppNameSync())),
+            actions: [
+              PopupMenuButton<int>(
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: 1, child: Text('Opções avançadas'))
+                ],
+                onSelected: (_) => setState(() {
                   _simpAvancado = true;
-                  if (_chatPageTabIndex >= 0) _selectedIndex = _chatPageTabIndex;
-                })),
+                  _selectedIndex = 0;
+                }),
+              ),
+            ],
+          ),
+          body: SimpSuportePage(
+              onChat: () => setState(() {
+                    _simpAvancado = true;
+                    if (_chatPageTabIndex >= 0)
+                      _selectedIndex = _chatPageTabIndex;
+                  })),
+        ),
       );
     }
     return WillPopScope(
@@ -290,11 +297,11 @@ class WebHomePage extends StatelessWidget {
       }
     }
     if (id != null) {
-      connect(context, id, 
-        isFileTransfer: isFileTransfer, 
-        isViewCamera: isViewCamera, 
-        isTerminal: isTerminal,
-        password: password);
+      connect(context, id,
+          isFileTransfer: isFileTransfer,
+          isViewCamera: isViewCamera,
+          isTerminal: isTerminal,
+          password: password);
     }
   }
 }
