@@ -229,7 +229,13 @@ pub fn translate_locale(name: String, locale: &str) -> String {
             {
                 let app_name = crate::get_app_name();
                 if !app_name.contains("RustDesk") {
-                    s = s.replace("RustDesk", &app_name);
+                    // Nome de exibição: "SimpView" (APP_NAME) aparece como "SIMP View" nos textos.
+                    let exib = if app_name == "SimpView" {
+                        "SIMP View".to_string()
+                    } else {
+                        app_name.clone()
+                    };
+                    s = s.replace("RustDesk", &exib);
                 } else {
                     // https://github.com/rustdesk/rustdesk-server-pro/issues/845
                     // If app_name contains "RustDesk" (e.g., "RustDesk-Admin"), we need to avoid
