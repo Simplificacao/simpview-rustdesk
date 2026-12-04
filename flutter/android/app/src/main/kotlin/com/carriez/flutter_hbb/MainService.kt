@@ -399,7 +399,7 @@ class MainService : Service() {
     // chegava na próxima mudança -- em geral o relógio virando o minuto (até 60 s de
     // "aguardando imagem"; medido no Galaxy A06: conexão 17:38:38, 1º quadro 17:39:00).
     // Mudar o tamanho por um instante e voltar obriga o Android a desenhar de novo.
-    private fun simpForcaPrimeiroQuadro(vd: VirtualDisplay) {
+    private fun simpForcaPrimeiroQuadro(vd: VirtualDisplay, n: Int = 1) {
         val w = SCREEN_INFO.width
         val h = SCREEN_INFO.height
         val dpi = SCREEN_INFO.dpi
@@ -413,6 +413,7 @@ class MainService : Service() {
             try {
                 if (virtualDisplay === vd) vd.resize(w, h, dpi)
                 Log.d(logTag, "SIMP: primeiro quadro forçado")
+                Log.d(logTag, "SIMP: quadro forçado #$n")
             } catch (e: Exception) {
                 Log.w(logTag, "SIMP: voltar o tamanho falhou: $e")
             }
@@ -603,7 +604,17 @@ class MainService : Service() {
             virtualDisplay?.let {
                 it.resize(SCREEN_INFO.width, SCREEN_INFO.height, SCREEN_INFO.dpi)
                 it.setSurface(s)
-                simpForcaPrimeiroQuadro(it)
+                simpForcaPrimeiroQuadro(it, 1)
+                // O codificador pode ainda não estar pronto no 1º disparo: repete
+                // (espaçamento > 150 ms do resize, então as execuções não se sobrepõem).
+                val vdRef = it
+                var seq = 2
+                for (atraso in longArrayOf(800L, 1800L, 3500L)) {
+                    val n = seq++
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        if (virtualDisplay === vdRef && isStart) simpForcaPrimeiroQuadro(vdRef, n)
+                    }, atraso)
+                }
             } ?: let {
                 virtualDisplay = mp.createVirtualDisplay(
                     "RustDeskVD",

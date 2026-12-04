@@ -69,7 +69,7 @@ class HomePageState extends State<HomePage> {
       return Scaffold(
         appBar: AppBar(
           centerTitle: true,
-          title: Text(bind.mainGetAppNameSync()),
+          title: Text(nomeExib(bind.mainGetAppNameSync())),
           actions: [
             PopupMenuButton<int>(
               itemBuilder: (_) => [
@@ -192,9 +192,12 @@ class HomePageState extends State<HomePage> {
         ],
       );
     }
-    return Text(bind.mainGetAppNameSync());
+    return Text(nomeExib(bind.mainGetAppNameSync()));
   }
 }
+
+// Só exibição: o APP_NAME do Rust continua "SimpView".
+String nomeExib(String n) => n == 'SimpView' ? 'SIMP View' : n;
 
 class WebHomePage extends StatelessWidget {
   final connectionPage =
@@ -208,7 +211,7 @@ class WebHomePage extends StatelessWidget {
       // backgroundColor: MyTheme.grayBg,
       appBar: AppBar(
         centerTitle: true,
-        title: Text("${bind.mainGetAppNameSync()} (Preview)"),
+        title: Text("${nomeExib(bind.mainGetAppNameSync())} (Preview)"),
         actions: connectionPage.appBarActions,
       ),
       body: connectionPage,
